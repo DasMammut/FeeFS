@@ -1,0 +1,20 @@
+\chapter{Block Management}
+\label{ch:blocks}
+\section{Physical and logical links}
+Let \(D\) be the total image size, \(H=26\) the host block-header length, and \(s_i\) the physical payload length for a header at offset \(p_i\). The nonterminal physical successor must be at \(p_i+H+s_i\). With a zero successor the same expression must equal \(D\). Physical traversal begins at offset 40 and accounts for every byte after the disk header. With \(B\) physical blocks and free set \(\mathcal F\),
+\[
+ D=40+BH+\sum_{i=1}^{B}s_i,\qquad
+ \mathrm{freeSize}=\sum_{i\in\mathcal F}s_i.
+\]
+A logical successor can point forward or backward. A well-formed record chain uses occupied blocks, ends with zero and has one owner. Mount checks only physical links and accounting.
+
+\section{Splitting and reclaiming a region}
+For a requested allocation \(q\) in a free payload \(s\), splitting creates an occupied payload of \(q\) and a following free payload \(s-q-H\) if \(s-q\geq H+8=34\). This raises the physical count by one and lowers the free total by \(q+H\). For a smaller remainder, FeeFS marks the whole region occupied, records \(s-q\) in \sym{deadSize}, and deducts \(s\) from the free total.
+
+\diagram{coalesce}{Conceptual split and subsequent coalescing on the measured ABI. \(\mathrm{H}\) represents a 26-byte header.}{coalesce}
+
+Release validates the logical traversal, then sets each block free and clears its logical link and dead count. Coalescing joins adjacent free blocks, recovering the removed header as 26 free bytes. The pass also moves a following free header backward over a preceding occupied dead tail, converting that tail to free capacity while preserving the occupied stream's usable length.
+
+\paragraph{Shrinking a logical stream}
+\sym{freeEnd} trims from total usable capacity while preserving the name. It detaches later logical blocks and either marks the new suffix dead (up to 255 bytes) or splits it off as free. Existing spare capacity may survive an edit. Release and shrink leave old bytes in the image.
+\srcnote{\source{fs.c}{1415}{1780}.}

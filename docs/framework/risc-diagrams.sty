@@ -1,0 +1,12 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{risc-diagrams}[2026/12/26 Risc engineering diagram styles]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\tikzset{
+  risc block/.style={draw=RiscMuted,fill=RiscPaper,text=RiscInk,
+    line width=.55pt,align=center,minimum height=8mm,inner xsep=7pt,font=\small},
+  risc state/.style={risc block,rounded corners=3pt},
+  risc line/.style={draw=RiscInk,line width=.65pt,-{Stealth[length=2mm]}},
+  risc lifeline/.style={draw=RiscMuted,densely dashed},
+  risc label/.style={font=\footnotesize,text=RiscMuted}
+}

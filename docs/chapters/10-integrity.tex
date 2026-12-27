@@ -1,0 +1,25 @@
+\chapter{Consistency and Integrity}
+\enlargethispage{16pt}
+\label{ch:integrity}
+\section{Validation coverage}
+Mount checks metadata against the size declared \emph{inside} the image. The caller therefore has to establish the actual backing extent before mounting. The root must be at the canonical offset and occupied. For each physical block the representation must fit inside the declared image and a nonzero successor must match the next byte after its payload. The loop is bounded by the stored count. Final coverage, accumulated free payload and counted blocks must match.
+
+\begin{RiscTable}{P{.28\linewidth}P{.23\linewidth}Y}
+\textbf{Condition} & \textbf{At mount} & \textbf{Details and operation-time coverage}\\
+\midrule
+Magic, size, root & Checked & Tests magic, minimum size, canonical in-range root and occupied root header.\\
+Physical boundary and successor & Checked against stored size & Per-block size bound and exact contiguous successor reject gaps, overlaps, backward links and cycles in physical order.\\
+End point and totals & Checked & Early termination returns \sym{FSE_TO_FEW_ALLOCATED}. Overshoot is already caught by the length guard. Count and free sum must match.\\
+Dead bytes and flags & Partial & Checks dead count bounds and requires zero dead count on free blocks. No raw boolean encoding validation.\\
+Logical links and cycles & Unchecked & Helpers apply range, occupancy and traversal-count bounds. Full count validates termination. Short copies may finish before seeing a malformed suffix.\\
+Record offsets and ownership & Unchecked & Subset of operations checks offsets and counts. No global proof that references point to physical header starts or each chain has a unique owner.\\
+Names, file sizes and directory graph & Unchecked & Load validates its name and declared data copy. Recursive deletion preflights the subtree and parent links. No image-wide reachability or exact allocated-capacity check.\\
+Actual array length & Unchecked & A truncated array cannot be safely rejected by this API alone. No length parameter.\\
+Content integrity and recovery & Unchecked & No checksum, journal, replay or repair pass.\\
+\end{RiscTable}
+
+\paragraph{Arithmetic and errors}
+Physical bounds use subtraction before addition and the free-sum accumulator checks overflow. Other guards cover record indices and RFS write offsets. Path allocation sums and capacity doubling have no uniform checked-arithmetic layer. Pointer and boolean lookup results can hide corruption behind a missing-path status.
+
+Validation detects some inconsistencies. The probe avoided misencoded flags, truncated buffers and malformed logical graphs.
+\srcnote{\source{fs.c}{127}{195}, \source{fs.c}{501}{553}, \source{fs.c}{903}{940}, \source{fs.c}{1005}{1197}, \source{rfs.c}{20}{52}, \source{rfs.c}{225}{251}.}

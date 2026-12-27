@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\node[risc block,minimum width=42mm] (a) {@91\\705 file bytes};
+\node[risc label,right=6mm of a] (gap) {\(\cdots\)};
+\node[risc block,right=6mm of gap,minimum width=55mm] (b) {@1281\\5 B name + 1,495 file B};
+\node[risc label,above=4mm of gap] {Increasing image offset \(\longrightarrow\)};
+\draw[risc line,draw=RiscCopper,dashed] (b.south) -- ++(0,-7mm)
+  -| node[pos=.35,below,risc label] {logical next} (a.south);
+\end{tikzpicture}

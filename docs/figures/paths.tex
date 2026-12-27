@@ -1,0 +1,9 @@
+\begin{tikzpicture}[node distance=5mm and 12mm]
+\node[risc block] (base) {Leading slash: root base\\Otherwise: working directory};
+\node[risc block,right=of base] (norm) {Process components\\Skip empty and dot, pop on dot-dot};
+\node[risc block,below=of norm] (split) {Item operation: split leaf\\Directory operation: use full path};
+\node[risc block,left=of split] (lookup) {FS scans directory entries\\from the root block};
+\draw[risc line] (base) -- (norm);
+\draw[risc line] (norm) -- (split);
+\draw[risc line] (split) -- (lookup);
+\end{tikzpicture}

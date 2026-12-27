@@ -1,0 +1,18 @@
+\chapter{Integration and Programming Examples}
+\label{ch:integration}
+\section{Build and ownership}
+Compile \sym{fs.c} and \sym{rfs.c} together with the application and include \sym{rfs.h} or \sym{fs.h} from the repository. The host build uses GNU C11 with GCC or Clang. A compatible runtime provides standard integer and boolean types, heap operations, memory and string functions, and \sym{strdup}. Strict C11 without a feature definition does not expose \sym{strdup} on the tested host. The original demonstration can be built from the repository root.
+\begin{lstlisting}[language=bash]
+gcc -std=gnu11 -Wall -Wextra fsm.c rfs.c fs.c -o /tmp/feefs-demo
+/tmp/feefs-demo
+\end{lstlisting}
+Provide at least 1,024 writable bytes and keep the active array allocated. A newly allocated or reused array may contain arbitrary bytes outside initialized metadata and written payload. A shared application needs to serialize calls across both layers and coordinate mount switches with handle closure. Check every returned status when maintaining or transferring the image.
+
+\section{Checked use of the buffered interface}
+The example writes three binary bytes, closes the writer, switches to a copied image, checks the read-back and clears the namespace. It was compiled and executed with GCC. The larger fragmentation example is \sym{docs/verification/probe.c}.
+\begin{lstlisting}[language=bash]
+gcc -std=gnu11 -Wall -Wextra -Werror -I. \
+    docs/data/example.c rfs.c fs.c -o /tmp/feefs-example
+/tmp/feefs-example
+\end{lstlisting}
+\lstinputlisting[language=C,firstline=20,lastline=37,basicstyle=\footnotesize\ttfamily,caption={Write, relocate and verify sequence from the complete checked example.}]{data/example.c}

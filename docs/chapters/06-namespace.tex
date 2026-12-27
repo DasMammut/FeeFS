@@ -1,0 +1,16 @@
+\chapter{Files and Directories}
+\label{ch:namespace}
+\diagram{directory}{Conceptual directory relationships. The hidden backlink is skipped by lookup and visible enumeration.}{directory}
+
+\section{Creation and discovery}
+Directories contain descriptors in insertion order. Non-root directories start with one hidden backlink. Creating a directory adds a visible descriptor to its parent, then the directory may receive file and directory children of its own. Creating a file adds a visible descriptor for the name and data stream. A same-type sibling with the same byte-exact name returns \sym{FSE_ALREADY_EXISTS}. A file and a directory may share a name because each lookup filters by type.
+
+The core requires nonempty, NUL-terminated, slash-free names on creation. There is no separate fixed filename-byte limit. Allocation, name capacity and host memory constrain length. The core accepts literal dot names. RFS interprets those components during normalization, so applications using RFS should avoid creating them through FS.
+
+\section{Mutation and lifetime}
+\sym{FS_editFile} identifies the existing file by name, grows or shrinks its stream as needed, writes the replacement data, and updates the parent's cached length and logical block count. Its first block remains the file's anchor. An ordinary item's descriptor stays in the parent until deletion. Visible indices shift when subsequently stored descriptors are compacted.
+
+File deletion compacts the parent list, trims its tail, releases the file chain and invokes coalescing. Directory deletion validates the target subtree and recursively frees descendants and the target, then compacts and trims the parent. A non-empty directory may therefore be deleted. The validator rejects recursion deeper than 32 below the deletion target. The two core delete functions return \sym{FSE_BLOCKS_CORRUPTED} for a lookup in a valid empty root. Other unresolved ordinary names generally return \sym{FSE_PATH_NOT_FOUND}. A RFS handle may outlive deletion because its data is a heap snapshot. See Chapter~\ref{ch:io} for write-back semantics.
+
+The interface supplies neither rename nor move. There are also no timestamps, permissions, hard-link operations or public stable object IDs.
+\srcnote{\source{fs.c}{197}{580}, \source{fs.c}{582}{888}, \source{rfs.c}{142}{167}, \source{rfs.c}{267}{283}.}

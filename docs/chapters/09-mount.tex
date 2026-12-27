@@ -1,0 +1,13 @@
+\chapter{Formatting, Mounting and Relocation}
+\label{ch:mount}
+\diagram{mount}{Image preparation, mount validation and same-ABI relocation. Format also binds the new image before a subsequent mount check.}{mount}
+\section{Format}
+The caller provides a writable array of at least 1,024 bytes and its exact length. Format sets the active drive base, writes the five-field disk header, writes the root block header and empty-name directory, then places a free block in the remaining region. At completion there are two physical blocks, with \(D-117\) free payload bytes on the measured host. The function initializes metadata in place and leaves other bytes intact. An explicitly zero-initialized array provides deterministic unused bytes for a newly formatted image. Formatting replaces the active binding even without mounting.
+
+\section{Mount}
+Mount takes only the image pointer. It reads the stored length, magic and root offset, validates the physical chain, and sets the root pointer on success. A non-null rejected candidate clears the active drive pointer, including after a prior successful mount. A null argument returns before replacing it. The working directory and open handles are independent RFS state. Use \apilink{RFS_reset} for a root working directory. There is no unmount or context object.
+
+\section{Relocation contract}
+Keep the current array alive during all accesses. Close handles and check their return values before making a copy that should contain pending writes. Copy the full image under serialized application control, then mount the destination. The base changes and each persisted offset still maps to the same byte in the copied image. The process pointers, heap allocations and current directory are outside the image. Relocation was verified between separate arrays on one little-endian x86-64 host. A different endian order, boolean representation, compiler layout or pointer model needs separate compatibility work.
+
+\srcnote{\source{fs.c}{78}{195}, \source{fs.c}{1783}{1791}, \source{rfs.c}{5}{18}, \source{rfs.c}{267}{283}.}

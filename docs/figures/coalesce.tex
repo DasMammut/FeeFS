@@ -1,0 +1,9 @@
+\begin{tikzpicture}[node distance=0pt]
+\node[risc block,minimum width=90mm] (a) {H \enspace Free payload 120 B};
+\node[risc label,left=4mm of a] {Before split};
+\node[risc block,below=4mm of a.south west,anchor=north west,minimum width=46mm] (b) {H \enspace Occupied 60 B};
+\node[risc block,right=of b,minimum width=44mm] (c) {H \enspace Free 34 B};
+\node[risc label,left=4mm of b] {After split};
+\node[risc block,below=4mm of b.south west,anchor=north west,minimum width=90mm] (d) {H \enspace Free payload \(60+26+34=120\) B};
+\node[risc label,left=4mm of d] {Free + merge};
+\end{tikzpicture}

@@ -35,3 +35,8 @@ RFS_closeFile(f);
 ```
 
 Die genaue Beschreibung aller Funktionen und Fehlercodes steht als Kommentare in `fs.h` und `rfs.h`.
+
+## Documentation
+
+- [FeeFS – Filesystem Architecture and Technical Reference Manual (PDF)](docs/FeeFS-Technical-Reference.pdf)
+- [LaTeX source](docs/document.tex) and [documentation build instructions](docs/README.md)

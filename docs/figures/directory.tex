@@ -1,0 +1,8 @@
+\begin{tikzpicture}
+\node[risc block] (root) {Root\\visible entry: docs};
+\node[risc block,right=23mm of root] (dir) {docs\\hidden parent entry\\visible entry: note};
+\node[risc block,right=18mm of dir] (file) {note\\name + data};
+\draw[risc line] (root.east) -- (dir.west);
+\draw[risc line] (dir.east) -- (file.west);
+\draw[risc line,draw=RiscCopper,dashed] (dir.south) -- ++(0,-6mm) -| (root.south);
+\end{tikzpicture}

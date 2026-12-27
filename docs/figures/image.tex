@@ -1,0 +1,10 @@
+\begin{tikzpicture}[node distance=0pt]
+\node[risc block,minimum width=27mm] (a) {Disk header\\40 B};
+\node[risc block,right=of a,minimum width=29mm] (b) {Root header\\26 B};
+\node[risc block,right=of b,minimum width=30mm] (c) {NUL + directory\\25 B};
+\node[risc block,right=of c,minimum width=29mm] (d) {Free header\\26 B};
+\node[risc block,right=of d,minimum width=35mm] (e) {Free payload\\8,075 B};
+\foreach \nodeid/\offset in {a/0,b/40,c/66,d/91,e/117}
+  \node[risc label,below=2mm of \nodeid.south west,anchor=north west] {@\offset};
+\node[risc label,below=2mm of e.south east,anchor=north east] {@8192 end};
+\end{tikzpicture}

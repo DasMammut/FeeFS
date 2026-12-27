@@ -1,0 +1,18 @@
+\chapter{Allocation and Fragmentation}
+\enlargethispage{16pt}
+\label{ch:alloc}
+\section{Fresh allocation}
+\sym{allocateBlocks} first runs \sym{mergeFreeBlocks} and checks the resulting free payload total. It scans the physical chain for the smallest free payload that satisfies the full request. Equal candidates retain the first one in physical order. If no single region fits, it repeatedly scans for the largest remaining free payload, takes as much as needed, and links that block after the previously selected block. Whole regions are consumed until the last selection, which can split or retain a dead tail. Equal largest candidates also retain the first in physical order.
+
+\diagram{fragment}{Fragmented file from the host probe. Physical order goes left to right. The dashed copper arrow goes from the first logical block to its continuation. Intermediate physical regions are omitted.}{fragment}
+
+The largest hole was 1,500 bytes. The 2,205-byte stream uses that region at offset 1,281, then 705 bytes at offset 91. These include the five-byte name prefix and all 2,200 file bytes. Space for the directory descriptor is allocated separately.
+
+\section{Appending to an existing stream}
+\sym{appendAllocateBlocks} follows logical links to the tail and plans the extension. It first uses the tail's dead bytes, then checks physically following free blocks. A following free header can move forward, leaving at least 8 payload bytes, or be absorbed completely together with its payload. The latter can supply more usable capacity than requested. If more is needed, the function allocates a separate chain using the fresh allocation routine and links it at the tail. The order used to extend a stream can thus differ from the fresh best-fit rule.
+
+\section{Failure and complexity}
+Append preflight can reject a shortage before writing. Fresh allocation may coalesce before reporting no space. Folder creation grows the parent before allocating the child, so failure may leave extra parent capacity. File creation allocates the item first and attempts cleanup on some errors. Late metadata failures have no general rollback.
+
+With \(B\) physical blocks and \(k\) selected regions, coalescing and contiguous selection cost \(O(B)\) each. Fragmented search costs \(O(kB)\), uses constant scratch space and splits at most the last selected region. External fragmentation separates holes. Dead tails and spare occupied capacity account for internal loss.
+\srcnote{\source{fs.c}{329}{425}, \source{fs.c}{653}{815}, \source{fs.c}{1223}{1449}, \source{fs.c}{1654}{1780}.}

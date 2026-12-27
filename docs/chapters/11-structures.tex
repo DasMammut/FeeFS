@@ -1,0 +1,25 @@
+\chapter{Core Data Structures and Algorithms}
+\enlargethispage{16pt}
+\label{ch:structures}
+\begin{RiscTable}{P{.21\linewidth}P{.19\linewidth}Y}
+\textbf{Structure or state} & \textbf{Location} & \textbf{Lifetime and responsibility}\\
+\midrule
+\sym{THeaderDisk} & Image, 40 B & Written by format and updated for physical topology and free accounting.\\
+\sym{THeaderBlock} & Image, 26 B & Precedes each physical payload. May be inserted, shifted or removed by allocation and coalescing.\\
+\sym{TFolder} & Stream, 24 B & Directory metadata after the name. Exists with the directory's stream.\\
+\sym{TFolderRecord} & Stream, 26 B & Child or backlink descriptor. Compaction may change its position when another entry is deleted.\\
+Active pointers and CWD & Static storage & Core base and root pointers plus RFS's working-directory pointer. Three 8-byte pointer objects on the measured ABI. The CWD allocation is released on reset or replacement.\\
+\sym{TFS_FILE} & Runtime, 24 B & Host pointer, 64-bit length, host pointer at offsets 0, 8, 16. Inputs borrow caller buffers. Load assigns caller-owned heap outputs.\\
+\sym{TRFS_FILE} & Heap, 48 B & Directory pointer at 0, embedded file object at 8, capacity at 32, flags at 40 and 41. Six bytes tail padding on the measured host.\\
+\end{RiscTable}
+
+\section{Memory budgets}
+Let \(m\) include the name terminator, \(k\) count stream blocks and \(n\) count visible children. A file's payload plus direct image metadata costs at least \(\mathrm{dataBytes}+m+26k+26\), including its parent descriptor. A non-root directory's own stream and its parent descriptor cost at least \(m+24+26(n+1)+26k+26\). When summing a whole image, count child descriptors only once. Dead tails, over-allocation and free blocks are accounted for separately. A fresh image uses 117 bytes before free payload, so \(8075/8192 \approx 98.57\%\) is initially free payload in the probe.
+
+For buffer capacity \(C\) and containing-path length \(P\), excluding NUL, a handle uses \(48+(P+1)+m+\max(C,1)\) heap bytes before allocator overhead. Open and resize need temporary memory. Core lookup duplicates the path and uses 256 B for tokens on this host. Recursive deletion uses stack proportional to depth.
+
+\paragraph{Traversal costs}
+Reading or writing a record range costs the bytes copied plus chain walks to locate its start, determine its name prefix and cross block boundaries. Directory scans fetch each descriptor by logical offset anew. For directory \(i\) with \(n_i\) entries and \(k_i\) stream blocks, one path lookup can spend \(O(n_i k_i)\) block visits there, plus name scanning and comparisons. A path adds these costs across its components. A subtree deletion preflights the tree, traverses it again to free descendants and compacts entries in the containing directory.
+
+Unsigned 64-bit fields represent up to \(2^{64}-1\). A valid header offset is at most \(D-26\). File size is bounded by record payload after names and metadata, host \sym{SIZE_MAX}, and successful storage and heap allocation.
+\srcnote{\source{fs.c}{15}{51}, \source{fs.c}{1005}{1221}, \source{rfs.c}{20}{70}, \source{rfs.c}{169}{237}, \source{rfs.h}{27}{39}.}

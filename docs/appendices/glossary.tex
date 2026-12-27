@@ -1,0 +1,19 @@
+\chapter{Glossary}
+\begin{RiscTable}{P{.24\linewidth}Y}
+\textbf{Term} & \textbf{Meaning}\\
+\midrule
+ABI & Application binary interface. Here includes type widths, object representations and layout behavior.\\
+CWD & Current working directory used by RFS for relative path resolution.\\
+Dead bytes & Trailing physical payload bytes excluded from a block's usable stream span.\\
+Descriptor & \sym{TFolderRecord} stored in a directory stream, identifying a child or parent backlink.\\
+EOF & End of file. A RFS read at or beyond the buffered length yields zero bytes.\\
+FS / RFS & Core filesystem interface / relative layer that adds working-directory paths and buffered handles.\\
+Image & Complete contiguous byte array containing FeeFS metadata and payload.\\
+Logical stream & Concatenation of usable payload across the record chain, starting at an object's name.\\
+Physical chain & Block headers linked in increasing offset order covering the image after its disk header.\\
+Record chain & Occupied blocks linked in logical stream order for one file or directory.\\
+Relocation & Copying the complete image to another base address and mounting it there.\\
+\end{RiscTable}
+
+\section{Documentation lineage}
+FeeFS follows the personal reference manual layout used by FeeRTOS \cite{series}. This edition's source map, example, verification probe and build instructions accompany the manual in the repository.

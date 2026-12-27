@@ -1,0 +1,18 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{risc-code}[2026/12/26 Risc source listings]
+\RequirePackage{listings}
+\lstdefinestyle{risc}{
+  basicstyle=\small\ttfamily\color{RiscInk},
+  commentstyle=\itshape\color{RiscMuted},
+  keywordstyle=\color{RiscCopper},
+  stringstyle=\color{RiscInk},
+  backgroundcolor=\color{RiscPaper},
+  rulecolor=\color{RiscRule},
+  columns=fullflexible,keepspaces=true,showstringspaces=false,
+  breaklines=true,breakatwhitespace=false,tabsize=4,
+  frame=tb,framesep=5pt,captionpos=b,
+  aboveskip=0.85\baselineskip,belowskip=0.65\baselineskip,
+  literate={ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1
+           {Ä}{{\"A}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1 {ß}{{\ss}}1
+}
+\lstset{style=risc}

@@ -1,0 +1,60 @@
+\documentclass{risc-manual}
+\usepackage{risc-diagrams}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{references.bib}
+\DeclareFieldFormat{url}{\href{#1}{Online source}}
+\makeatletter
+\patchcmd{\l@chapter}{\vskip 1.0em \@plus\p@}{\vskip .40em}{}{}
+\makeatother
+\input{metadata}
+\newcommand{\code}[1]{\texttt{#1}}
+\DeclareRobustCommand{\sym}[1]{\begingroup\urlstyle{tt}\nolinkurl{#1}\endgroup}
+\newcommand{\source}[3]{\href{https://github.com/DasMammut/FeeFS/blob/\baseline/#1\#L#2-L#3}{\nolinkurl{#1}, #2–#3}}
+\newcommand{\srcnote}[1]{\par\smallskip{\small\raggedright\color{RiscMuted}\textbf{Source evidence.} #1\par}}
+\newcommand{\diagram}[3]{\begin{figure}[!htbp]\centering\input{figures/#1}\caption{#2}\label{fig:#3}\end{figure}}
+\newcommand{\api}[3]{%
+  \par\Needspace{6\baselineskip}%
+  \phantomsection\label{api:#1}%
+  {\color{RiscCopper}\bfseries\nolinkurl{#1}}\par\nopagebreak
+  {\small\raggedright\noindent\texttt{\detokenize{#2}}\par}\nopagebreak
+  #3\par\smallskip}
+\newcommand{\apilink}[1]{\hyperref[api:#1]{\nolinkurl{#1}}}
+\begin{document}
+\RiscStart
+\chapter*{Document Control}
+\pdfbookmark[0]{Document Control}{control}
+\begin{RiscTable}{l l Y}
+\textbf{Revision} & \textbf{Date} & \textbf{Summary}\\
+\midrule
+1.0 & \RiscMetadate & Initial reference for the FeeFS core, relative API, native image layout and host verification.\\
+\end{RiscTable}
+
+\textbf{Source revision}\quad\texttt{\baseline}
+
+Source links target the implementation revision. Format tables specify the representation observed on x86-64 Linux. Chapter~\ref{ch:verify} identifies execution evidence and its scope.
+
+\begingroup\small\setcounter{tocdepth}{0}\setlength{\parskip}{0pt}\tableofcontents\endgroup
+\mainmatter
+\input{chapters/01-introduction}
+\input{chapters/02-architecture}
+\input{chapters/03-format}
+\input{chapters/04-blocks}
+\input{chapters/05-allocation}
+\input{chapters/06-namespace}
+\input{chapters/07-paths}
+\input{chapters/08-io}
+\input{chapters/09-mount}
+\input{chapters/10-integrity}
+\input{chapters/11-structures}
+\input{chapters/12-api}
+\input{chapters/13-integration}
+\input{chapters/14-verification}
+\input{chapters/15-limitations}
+\appendix
+\input{appendices/reference}
+\input{appendices/image-map}
+\input{appendices/api-index}
+\input{appendices/glossary}
+\defbibheading{localrefs}[References]{\section*{#1}\phantomsection\addcontentsline{toc}{chapter}{#1}}
+\printbibliography[heading=localrefs]
+\end{document}

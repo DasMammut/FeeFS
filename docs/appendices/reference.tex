@@ -1,0 +1,39 @@
+\chapter{Configuration and Error Reference}
+\label{app:ref}
+\section{Configuration and source inventory}
+\begin{RiscTable}{P{.36\linewidth}Y}
+\textbf{Setting or source} & \textbf{Role}\\
+\midrule
+\sym{CHECK_PATTERN} & Private format marker \sym{0xFEDCBA9876543210}.\\
+\sym{MIN_DISK_SIZE} & Private minimum image size, 1,024 bytes.\\
+\sym{MAX_FOLDER_DEPTH} & Private FS path component cap of 32. Recursive deletion also checks depth relative to the deletion target.\\
+\sym{MIN_FREE_BLOCK_SIZE} & Private minimum split remainder payload, 8 bytes.\\
+\sym{MIN_FREE_FULL_BLOCK_SIZE} & Header plus minimum remainder, 34 bytes on the measured host.\\
+\sym{FS_H}, \sym{RFS_H} & Public header guards. No public configuration switches.\\
+\sym{DISKSIM_SIZE} & \sym{fsm.c} demo only, 1,000,000 bytes.\\
+\sym{fs.c}, \sym{fs.h} & Core implementation and public types/API.\\
+\sym{rfs.c}, \sym{rfs.h} & Relative layer and public handle API.\\
+\sym{fsm.c}, \sym{fs} & Host demonstration source and tracked ELF executable. Verification uses source builds.\\
+\end{RiscTable}
+
+\section{Status codes}
+Exact spellings below follow \sym{EFS_ERROR} (typedef \sym{TFS_ERROR}). Values follow declaration order. See Chapter~\ref{ch:api} for operation-specific return behavior.
+\begin{RiscTable}{r P{.33\linewidth}Y}
+\textbf{Value} & \textbf{Enumerator} & \textbf{Meaning in this revision}\\
+\midrule
+0 & \sym{FSE_SUCCESS} & Operation succeeded.\\
+1 & \sym{FSE_NOT_FORMATED} & Mount magic mismatch.\\
+2 & \sym{FSE_NOT_MOUNTED} & Operation requires an active drive.\\
+3 & \sym{FSE_BLOCKS_CORRUPTED} & Metadata or block validation failed. Also used for two empty-root deletion cases.\\
+4 & \sym{FSE_TO_FEW_ALLOCATED} & Physical chain stops before declared image end.\\
+5 & \sym{FSE_TO_MUCH_ALLOCATED} & Declared coverage overshoot status. The preceding per-block size guard already excludes that condition in ordinary traversal.\\
+6 & \sym{FSE_PATH_NOT_FOUND} & Missing path/item or above-root normalization. Some internal lookup failures also map here.\\
+7 & \sym{FSE_PATH_TOO_LONG} & More than 32 core directory components.\\
+8 & \sym{FSE_NO_SPACE_AVALAIBLE} & Insufficient free payload for the requested allocation.\\
+9 & \sym{FSE_INVALID_ARGUMENT} & Invalid pointer, mode, size, offset or name for the call.\\
+10 & \sym{FSE_MEMORY_ERROR} & Heap allocation failed or size exceeds host limits in a guarded call.\\
+11 & \sym{FSE_DISK_TOO_SMALL} & Format size below 1,024 bytes.\\
+12 & \sym{FSE_NAME_TOO_LONG} & Name cannot fit its planned record capacity or size computation.\\
+13 & \sym{FSE_ALREADY_EXISTS} & Duplicate sibling for the requested type.\\
+14 & \sym{FSE_INVAILD_ITEM_ID} & No visible entry has the requested ordinal.\\
+\end{RiscTable}

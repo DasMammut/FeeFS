@@ -1,0 +1,20 @@
+\chapter{Path Resolution}
+\label{ch:paths}
+\diagram{paths}{Path processing for RFS calls that resolve an existing directory or an item's containing directory.}{paths}
+\section{Core lookup}
+Every FS path begins at root. The implementation duplicates the input, splits on slash with \sym{strtok}, ignores empty components, and traverses visible directory descriptors. The empty string or a run of slashes resolves to root. Components are compared byte by byte, including case. The token array permits 32 directory components. The final item name in a separate FS argument or split from an RFS path is outside that token count. A creation at the boundary can therefore produce a child directory whose full path cannot be traversed.
+
+\section{Relative normalization}
+RFS uses an empty base for an initial slash and otherwise copies the current directory. It ignores repeated and trailing slashes and \code{.}. Each \code{..} removes the last accumulated component. Removing a component at root returns \sym{FSE_PATH_NOT_FOUND}. Normalization happens before any real lookup, so a cancelled path component need never exist. Item operations then split the final component off, rejecting a canonical root target with \sym{FSE_INVALID_ARGUMENT}. A directory change verifies the resulting directory before replacing the stored working directory.
+
+\begin{RiscTable}{l Y}
+\textbf{RFS input at \code{/docs/sub}} & \textbf{Interpretation}\\
+\midrule
+\code{""}, \code{.} & Current directory in a directory operation.\\
+\code{../note} & Item \code{note} in \code{/docs}.\\
+\code{/docs//sub/} & Directory \code{/docs/sub}.\\
+\code{missing/../.} & Current directory, without looking up \code{missing}.\\
+\code{/..} & Above root, returns \sym{FSE_PATH_NOT_FOUND}.\\
+\end{RiscTable}
+Normalization is linear in base and input bytes because each pushed byte can be removed at most once. FS adds a linear descriptor scan in each directory with chain walks to locate descriptors and compare names. Heap use is proportional to path length. There is no explicit character-count cap independent of allocation and the component limit.
+\srcnote{\source{fs.c}{892}{901}, \source{fs.c}{1126}{1141}, \source{fs.c}{1199}{1221}, \source{rfs.c}{7}{101}.}

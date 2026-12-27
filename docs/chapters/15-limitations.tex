@@ -1,0 +1,19 @@
+\chapter{Limitations and Future Development}
+\label{ch:limits}
+\section{Confirmed behavior requiring attention}
+\begin{RiscTable}{P{.28\linewidth}Y}
+\textbf{Finding} & \textbf{Consequence}\\
+\midrule
+Empty-directory deletion status & Missing-file and missing-directory deletion in an empty root report block corruption on a valid image, obscuring the distinction between absent data and malformed metadata. Reproduced on host.\\
+Failed creation retains parent capacity & A failed folder creation consumed 26 bytes of free payload without publishing a child entry. Reproduced on host. The parent append and child allocation are independent writes.\\
+Reachable path depth & The core limits traversal to 32 directory components but creation checks the path to the parent only. Source review permits creation of a deeper child than lookup can traverse by its full path.\\
+Handle identity and mount state & Dirty handles store strings rather than an image association or generation. Write-back may affect a replacement at the same name or an item in a newly bound image. Derived from source.\\
+\end{RiscTable}
+
+\section{Architectural and verification limits}
+Packed native fields constrain cross-platform interpretation. No trusted external length is passed to the mount routine. Global state and \sym{strtok} constrain reentrancy. Individual bounds checks provide partial corruption detection. The code has no ownership audit of logical chains, raw boolean validation or image-level content authentication. Late errors can leave visible or internal mutations. Deleted bytes may remain in free space.
+
+Per-handle RAM grows with the whole file, and a write-back rewrites all logical content. The allocator searches the physical chain, and directory traversal scales with entry counts and fragmentation. There is no measured throughput or target-specific capacity budget. The project does not implement flash erase/program operations, wear leveling, crash replay or atomic commit.
+
+\section{Development directions}
+An explicit versioned encoding and checked length-bearing image view would define stable byte order and support validation before decoding records. A logical reachability and exclusive-ownership audit could extend the existing physical checks. Separating allocation planning from publication could address ordinary no-space side effects. An explicit context and handle identity scheme could make drive switching and stale-handle rules enforceable. A storage backend and a durable update protocol would need their own fault model and interruption tests. These are prospective changes to the documented revision.

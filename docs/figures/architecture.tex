@@ -1,0 +1,15 @@
+\begin{tikzpicture}[node distance=7mm and 10mm]
+\node[risc block,minimum width=61mm] (app) {Application or host demonstration};
+\node[risc block,below=of app,minimum width=61mm] (rfs) {RFS API\\Working directory and file snapshots};
+\node[risc block,below=of rfs,minimum width=61mm] (fs) {FS API\\Mount, lookup and named file operations};
+\node[risc block,below left=8mm and -18mm of fs] (namespace) {Directory metadata\\and record traversal};
+\node[risc block,right=10mm of namespace] (alloc) {Physical allocation\\and space accounting};
+\node[risc block,below=26mm of fs,minimum width=90mm] (image) {Caller-owned writable image\\Header, block headers, logical record and file bytes};
+\draw[risc line] (app) -- (rfs);
+\draw[risc line] (app.west) -- ++(-10mm,0) |- (fs.west);
+\draw[risc line] (rfs) -- (fs);
+\draw[risc line] (fs.south) -- (namespace.north);
+\draw[risc line] (fs.south) -- (alloc.north);
+\draw[risc line] (namespace.south) -- (namespace.south |- image.north);
+\draw[risc line] (alloc.south) -- (alloc.south |- image.north);
+\end{tikzpicture}

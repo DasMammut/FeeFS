@@ -1,0 +1,14 @@
+\chapter{File Handles and Buffered I/O}
+\label{ch:io}
+\diagram{io}{Handle lifecycle and data flow. Read/write calls operate on the heap snapshot. Opening and dirty flush translate the logical image chain in the core.}{io}
+
+\section{Open and transfer}
+The read mode requires an existing file. Write mode requires an existing file and permits reading and modification. Create mode inserts an empty file if absent and opens an existing file without truncation. Open calls \sym{FS_loadFile}, which reads all file data across its logical chain and returns a separate name and buffer. The handle owns both, plus the canonical containing-directory path. There is one buffer per open, even when two handles address the same file.
+
+Read and write offsets are supplied on every call. No cursor, seek operation or append position is maintained. Reads copy at most the remaining snapshot length and return a count through an optional pointer. At or beyond EOF a valid read succeeds with zero bytes. Writes extend as needed, zero the gap and copy the entire input span on success. A zero-length write to a writable handle is a no-op. Resize can grow with zeros or shrink the logical size while retaining heap capacity. Capacity grows to the larger of the requested size and twice the old capacity, subject to the allocator and the implementation's size check.
+
+\section{Write-back and visibility}
+A write or resize marks the handle dirty. Flush sends a whole-file replacement through \sym{FS_editFile} using the saved directory and name. Successful flush clears dirty state and updates the RAM-backed image. A failed flush leaves the dirty snapshot available for a retry. Close calls flush, returns the status and releases every handle allocation even on failure. A successful modification of an existing handle becomes visible to subsequent opens after successful write-back. Creating a missing item is already visible as an empty file before the first buffered write.
+
+Other open snapshots remain independent. Successful write-back by another handle may overwrite previous changes. Deletion generally leaves write-back without a target, but a recreated name or a differently mounted image may supply another target. FeeFS has no registration to invalidate stale handles or synchronize threads. Flush is a RAM image update. Crash recovery and physical durability require mechanisms outside this implementation.
+\srcnote{\source{rfs.c}{169}{283}, \source{fs.c}{582}{651}, \source{fs.c}{749}{815}, \source{fs.c}{1005}{1124}.}

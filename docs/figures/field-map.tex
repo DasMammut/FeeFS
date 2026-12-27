@@ -1,0 +1,34 @@
+\begin{tikzpicture}[node distance=0pt,risc block/.append style={inner xsep=4pt,font=\footnotesize}]
+\newcommand{\imagefield}[5]{%
+  \node[risc block,#2,minimum width=#3] (#1) {#4};
+  \node[risc label,below=1mm of #1.south west,anchor=north west] {#5};}
+\imagefield{d0}{}{27mm}{\sym{CHECK}}{0}
+\imagefield{d1}{right=of d0}{27mm}{\sym{diskSize}}{8}
+\imagefield{d2}{right=of d1}{36mm}{\sym{startRootBlockAddr}}{16}
+\imagefield{d3}{right=of d2}{27mm}{\sym{blockCount}}{24}
+\imagefield{d4}{right=of d3}{27mm}{\sym{freeSize}}{32}
+\node[risc label,above=1mm of d0.north west,anchor=south west] {Disk header};
+\node[risc label,below=1mm of d4.south east,anchor=north east] {40};
+
+\imagefield{b0}{below=13mm of d0.south west,anchor=north west}{27mm}{\sym{blockSize}}{0}
+\imagefield{b1}{right=of b0}{32mm}{\sym{nextBlockAddr}}{8}
+\imagefield{b2}{right=of b1}{39mm}{\sym{nextRecordBlockAddr}}{16}
+\imagefield{b3}{right=of b2}{20mm}{\sym{deadSize}}{24}
+\imagefield{b4}{right=of b3}{12mm}{\sym{free}}{25}
+\imagefield{b5}{right=of b4}{14mm}{Payload}{26}
+\node[risc label,above=1mm of b0.north west,anchor=south west] {Physical block header};
+
+\imagefield{e0}{below=13mm of b0.south west,anchor=north west}{35mm}{\sym{startBlockAddr}}{0}
+\imagefield{e1}{right=of e0}{24mm}{\sym{sizeBytes}}{8}
+\imagefield{e2}{right=of e1}{28mm}{\sym{blockCount}}{16}
+\imagefield{e3}{right=of e2}{21mm}{\sym{folder}}{24}
+\imagefield{e4}{right=of e3}{36mm}{\sym{ownRootFolder}}{25}
+\node[risc label,above=1mm of e0.north west,anchor=south west] {Descriptor for a file, directory or backlink};
+\node[risc label,below=1mm of e4.south east,anchor=north east] {26};
+
+\imagefield{f0}{below=13mm of e0.south west,anchor=north west}{35mm}{\sym{sizeBytes}}{0}
+\imagefield{f1}{right=of f0}{35mm}{\sym{blockCount}}{8}
+\imagefield{f2}{right=of f1}{35mm}{\sym{entryCount}}{16}
+\imagefield{f3}{right=of f2}{39mm}{Descriptor array}{24}
+\node[risc label,above=1mm of f0.north west,anchor=south west] {Directory header after its NUL-terminated name};
+\end{tikzpicture}

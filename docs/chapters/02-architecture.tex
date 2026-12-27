@@ -1,0 +1,18 @@
+\chapter{Filesystem Architecture}
+\label{ch:arch}
+\diagram{architecture}{Logical dependencies between the application, the relative layer, the core and the image.}{arch}
+
+\begin{RiscTable}{P{.23\linewidth} Y}
+\textbf{Module} & \textbf{Responsibility}\\
+\midrule
+\sym{fs.h} / \sym{fs.c} & Core API, drive binding, root-relative directory lookup, directory records, allocation, and named whole-file I/O.\\
+\sym{rfs.h} / \sym{rfs.c} & Relative layer over FS. Normalizes paths, maintains one working directory, and owns heap-backed open handles.\\
+\sym{fsm.c} & Host demonstration that supplies a static 1,000,000-byte array and exercises both layers.\\
+\end{RiscTable}
+
+\section{State and data ownership}
+The application supplies the array and owns its lifetime. Core functions read and write it directly using byte addresses and \sym{memcpy}. There is no block-device callback, sector interface, or independent storage object. Two file-scope pointers in the core select the active base and root. RFS has independent process-local state for the working directory. A handle is a heap snapshot identified for write-back by the directory path and name saved at open.
+
+Directory contents form a logical stream of child records. Each record points to the first block of a file or directory stream. Physical link order covers the entire image. Logical link order connects only the payloads of a particular stream, which may occupy several separated regions. The block allocator and namespace both act on the same underlying bytes.
+
+\srcnote{\source{fs.c}{7}{51}, \source{fs.c}{1005}{1124}, \source{rfs.c}{1}{70}, \source{rfs.c}{169}{283}, \source{fsm.c}{1}{54}.}

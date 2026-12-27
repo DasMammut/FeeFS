@@ -1,0 +1,70 @@
+\chapter{Storage Image and Binary Format}
+\label{ch:format}
+\section{Encoding and address spaces}
+FeeFS writes packed C objects into the byte array with \sym{memcpy}. It stores native \sym{uint64_t} byte order and native \sym{bool} object representations. On the measured GCC and Clang x86-64 Linux builds, integers are little-endian, \sym{bool} is one byte (0 or 1 for values written by FeeFS), and the packed metadata objects have alignment 1 and no padding in the listed prefixes. Payload lengths may be odd. Later headers are therefore allowed at unaligned image offsets. The implementation uses a compiler packing attribute and pointer-to-\sym{uint64_t} conversions. These tables describe the observed ABI, with no format-version field, reserved bytes, or endian tag.
+
+Image addresses are measured in bytes from the start of the caller's array. A zero next-link terminates a chain. A directory record's \sym{startBlockAddr} and the header's \sym{startRootBlockAddr} identify block headers. Logical offsets instead address concatenated usable payload, skipping every block header and its dead tail. FS file and folder data offsets start \emph{after} the terminating NUL of the object's name.
+
+\diagram{image}{Measured fresh 8,192-byte image. Offsets and lengths are in bytes and the boxes are schematic.}{image}
+
+\section{Disk header}
+\label{sec:disk-header}
+\begin{RiscTable}{r r P{.28\linewidth} Y}
+\textbf{Offset} & \textbf{Bytes} & \textbf{Field} & \textbf{Meaning}\\
+\midrule
+0 & 8 & \sym{CHECK} & Fixed value \sym{0xFEDCBA9876543210}.\\
+8 & 8 & \sym{diskSize} & Total declared image length including this header.\\
+16 & 8 & \sym{startRootBlockAddr} & Root block offset. This revision requires 40 on the measured ABI.\\
+24 & 8 & \sym{blockCount} & Number of physical blocks, free and occupied.\\
+32 & 8 & \sym{freeSize} & Sum of free block payload lengths, excluding their headers.\\
+\end{RiscTable}
+The 8,192-byte image starts with the following measured 40 bytes. Each row corresponds to one field in table order.
+\begin{lstlisting}[basicstyle=\small\ttfamily]
+10 32 54 76 98 ba dc fe
+00 20 00 00 00 00 00 00
+28 00 00 00 00 00 00 00
+02 00 00 00 00 00 00 00
+8b 1f 00 00 00 00 00 00
+\end{lstlisting}
+
+\clearpage
+\enlargethispage{16pt}
+\section{Physical block header}
+\begin{RiscTable}{r r P{.28\linewidth}Y}
+\textbf{Offset} & \textbf{Bytes} & \textbf{Field} & \textbf{Meaning}\\
+\midrule
+0 & 8 & \sym{blockSize} & Physical payload length excluding the block header, including any dead tail.\\
+8 & 8 & \sym{nextBlockAddr} & Offset of the next physical header, or zero at image end.\\
+16 & 8 & \sym{nextRecordBlockAddr} & Offset of the next logical stream block, or zero.\\
+24 & 1 & \sym{deadSize} & Tail bytes unavailable to the logical stream. Zero on a normally formed free block.\\
+25 & 1 & \sym{free} & Boolean free flag. Object type lives in the directory entry.\\
+26 & variable & \sym{data[]} & Physical payload of exactly \sym{blockSize} bytes.\\
+\end{RiscTable}
+Usable payload is \(\mathrm{blockSize}-\mathrm{deadSize}\). Growth can leave usable capacity beyond the declared object length.
+
+\section{File and directory records}
+\label{sec:records}
+A file has no separate in-stream header after its NUL-terminated name. Its parent stores the 26-byte \sym{TFolderRecord} descriptor. A directory has the same parent-side descriptor and its own 24-byte \sym{TFolder} header after the name. The root has an empty name and no parent-side descriptor.
+
+\begin{RiscTable}{r r P{.28\linewidth}Y}
+\textbf{Offset} & \textbf{Bytes} & \textbf{Field} & \textbf{Descriptor semantics}\\
+\midrule
+0 & 8 & \sym{startBlockAddr} & First block header of the referenced stream.\\
+8 & 8 & \sym{sizeBytes} & Declared stream length including name and NUL. For a file, subtract that prefix to obtain its data length.\\
+16 & 8 & \sym{blockCount} & Recorded number of blocks in the logical stream.\\
+24 & 1 & \sym{folder} & Directory when true, ordinary file when false.\\
+25 & 1 & \sym{ownRootFolder} & Hidden backlink to the containing directory's parent when true.\\
+\end{RiscTable}
+
+\begin{RiscTable}{r r P{.28\linewidth}Y}
+\textbf{Offset} & \textbf{Bytes} & \textbf{Field} & \textbf{Directory header after name}\\
+\midrule
+0 & 8 & \sym{sizeBytes} & Declared directory stream length including its name and all descriptors.\\
+8 & 8 & \sym{blockCount} & Recorded number of blocks in this directory's stream.\\
+16 & 8 & \sym{entryCount} & Number of descriptors, including a non-root directory's hidden backlink.\\
+24 & \(26n\) & \sym{records[]} & Entries stored in array order with \(n=\mathrm{entryCount}\).\\
+\end{RiscTable}
+
+\diagram{streams}{File and directory streams. Names and entries may cross block boundaries.}{streams}
+The hidden backlink identifies its parent by offset. Its cached size and count may be stale. Visible IDs are computed ordinals.
+\srcnote{\source{fs.c}{15}{51}, \source{fs.c}{78}{125}, \source{fs.c}{329}{425}, \source{fs.c}{582}{747}, \source{fs.c}{903}{940}, \source{fs.c}{1126}{1197}.}

@@ -1,0 +1,18 @@
+\chapter{Introduction}
+FeeFS is a personal C filesystem project that represents an entire filesystem in a caller-supplied byte array. A single image contains the directory hierarchy, names, file contents, free regions and linkage metadata. An application can copy that image to a different address and mount the copy in a compatible process. The project README also records learning Neovim as a development motivation \cite{repo}.
+
+\section{Design and contribution}
+Andreas Fanninger independently designed the FeeFS filesystem architecture. The software implementation was developed with AI assistance. The engineering work covered by this manual includes the image representation, variable-sized allocation, two linked views of storage, directory streams and the division between direct image operations and buffered file access.
+
+\section{Implemented scope}
+\begin{RiscTable}{P{.28\linewidth}Y}
+\textbf{Area} & \textbf{Implemented behavior}\\
+\midrule
+Storage & Format and select one writable RAM image. Locate metadata and file bytes using image-relative offsets.\\
+Allocation & Best fit for one region, largest-first fallback across multiple regions, release and physical coalescing.\\
+Namespace & Create, enumerate and recursively delete directories. Create, load, replace and delete files. Resolve paths from root or from an RFS working directory.\\
+I/O & Whole-file heap buffers with explicit byte offsets, resizing and write-back to the image.\\
+Verification & Validate physical coverage and aggregate accounting at mount. Apply additional local checks during record operations.\\
+\end{RiscTable}
+
+FeeFS is suitable for studying allocation and namespace design, for host experiments with memory-backed images, and for prototyping an application that can supply a contiguous writable array and a C heap. Its namespace and binary image are FeeFS-specific. The current repository supplies a demonstration and the source for a prototype. Target builds, physical media behavior and interruption recovery remain outside the verified scope. See Chapter~\ref{ch:verify} for the executed checks and Chapter~\ref{ch:limits} for the resulting limits.

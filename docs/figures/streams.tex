@@ -1,0 +1,10 @@
+\begin{tikzpicture}[node distance=0pt]
+\node[risc block,minimum width=35mm] (a) {File name + NUL};
+\node[risc block,right=of a,minimum width=70mm] (b) {File bytes};
+\node[risc block,below=5mm of a.south west,anchor=north west,minimum width=35mm] (c) {Dir.\ name + NUL};
+\node[risc block,right=of c,minimum width=35mm] (d) {Directory header};
+\node[risc block,right=of d,minimum width=35mm] (e) {Descriptor array};
+\node[risc label,left=3mm of a] {File};
+\node[risc label,left=3mm of c] {Directory};
+\node[risc label,below=2mm of d.south west,anchor=north west] {Data offset 0};
+\end{tikzpicture}

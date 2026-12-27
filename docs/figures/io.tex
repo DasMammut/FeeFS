@@ -1,0 +1,12 @@
+\begin{tikzpicture}[node distance=7mm and 12mm]
+\node[risc block] (image) {Image record chain\\payload 1 \(\rightarrow\) payload 2};
+\node[risc block,right=of image] (open) {Open / load\\copy full data};
+\node[risc block,right=of open] (buf) {Heap snapshot\\explicit offset I/O};
+\node[risc block,below=of buf] (flush) {Dirty write-back\\replace by path and name};
+\node[risc block,below=of open] (close) {Close\\return status and free};
+\draw[risc line] (image) -- (open);
+\draw[risc line] (open) -- (buf);
+\draw[risc line] (buf) -- (flush);
+\draw[risc line] (flush) -- (close);
+\draw[risc line] (flush.south) -- ++(0,-5mm) -| (image.south);
+\end{tikzpicture}

@@ -1,0 +1,18 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{risc-tables}[2026/12/26 Shared engineering tables and units]
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{longtable}
+\RequirePackage{siunitx}
+\RequirePackage{etoolbox}
+\sisetup{separate-uncertainty=true,per-mode=symbol}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\NewDocumentEnvironment{RiscTable}{m +b}{%
+  \par\small\setlength{\extrarowheight}{1pt}\noindent%
+  \begin{tabularx}{\linewidth}{@{}#1@{}}
+    \toprule
+    #2
+    \bottomrule
+  \end{tabularx}\par
+}{}

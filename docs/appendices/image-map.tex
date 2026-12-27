@@ -1,0 +1,9 @@
+\chapter{Image Field Map}
+\label{app:image}
+The diagrams use the measured ABI. The numbers under the boxes are byte offsets relative to the beginning of each layout. The boxes identify field order and are schematic. Field meanings and validation rules are in Chapters~\ref{ch:format} and~\ref{ch:integrity}.
+
+\section{Fixed prefixes}
+\input{figures/field-map}
+
+\section{Translating a file offset}
+For the observed \code{frag} file in \cref{fig:fragment}, file data starts at logical offset 5 after the name terminator. The first 1,500 logical bytes are in the block with header at 1,281. Its physical payload starts at \(1281+26=1307\), so file byte 0 is at image offset 1,312 and file byte 1,494 is at 2,806. The next logical block has header at 91. Its payload starts at 117, which holds file byte 1,495, followed by 704 more file bytes. Header links and the name prefix account for the difference between file, stream and image coordinates.

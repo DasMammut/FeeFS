@@ -1,0 +1,68 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{risc-brand}[2026/12/26 Risc typography and page design]
+\RequirePackage{fontspec}
+\RequirePackage{xcolor}
+\RequirePackage{microtype}
+
+\newcommand{\DoNotLoadEpstopdf}{}
+\RequirePackage{graphicx}
+\RequirePackage{geometry}
+\RequirePackage{titlesec}
+\RequirePackage{fancyhdr}
+\RequirePackage{caption}
+\RequirePackage{needspace}
+\input{framework/risc-palette.tex}
+
+\setmainfont{LiberationSans}[
+  Path=framework/fonts/,
+  Extension=.ttf,
+  UprightFont=*-Regular,
+  BoldFont=*-Bold,
+  ItalicFont=*-Italic,
+  BoldItalicFont=*-BoldItalic,
+  Ligatures=TeX]
+\setsansfont{LiberationSans}[
+  Path=framework/fonts/,
+  Extension=.ttf,
+  UprightFont=*-Regular,
+  BoldFont=*-Bold,
+  ItalicFont=*-Italic,
+  BoldItalicFont=*-BoldItalic,
+  Ligatures=TeX]
+\setmonofont{Latin Modern Mono}[Scale=MatchLowercase]
+
+\geometry{left=23mm,right=23mm,top=24mm,bottom=23mm,headheight=22pt,headsep=7mm,footskip=12mm}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{RiscInk}}
+  {\large\color{RiscCopper}\chaptertitlename\enspace\thechapter}
+  {0.4em}{\huge}
+\titlespacing*{\chapter}{0pt}{3mm}{5mm}
+\titleformat{\section}{\normalfont\Large\bfseries}{\textcolor{RiscCopper}{\thesection}}{0.65em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.65em}{}
+\titlespacing*{\section}{0pt}{1.10\baselineskip plus 2pt}{0.42\baselineskip}
+\titlespacing*{\subsection}{0pt}{1.0\baselineskip plus 2pt}{0.28\baselineskip}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.42\baselineskip plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\linespread{1.045}
+\raggedbottom
+\widowpenalty=6500
+\clubpenalty=6500
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\AtBeginDocument{\color{RiscInk}}
+
+\newcommand{\RiscRule}{\par\noindent\textcolor{RiscRule}{\rule{\linewidth}{0.55pt}}\par}
+
+\newcommand{\RiscPageStyle}{%
+  \fancyhf{}%
+  \fancyhead[L]{\footnotesize\bfseries \RiscMetaproject}%
+  \fancyhead[R]{\footnotesize\color{RiscMuted}\RiscMeta{id}}%
+  \fancyfoot[L]{\footnotesize\color{RiscMuted}\RiscFootLabel}%
+  \fancyfoot[R]{\footnotesize\thepage}%
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{RiscRule}\leaders\hrule height 0.45pt\hfill}}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+\fancypagestyle{risc}{\RiscPageStyle}
+\fancypagestyle{plain}{\RiscPageStyle}
+\AtBeginDocument{\pagestyle{risc}}

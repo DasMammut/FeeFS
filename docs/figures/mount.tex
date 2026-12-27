@@ -1,0 +1,12 @@
+\begin{tikzpicture}[node distance=6mm and 10mm]
+\node[risc block] (format) {Format\\header, root, free tail};
+\node[risc block,right=of format] (mount) {Mount candidate\\check physical coverage and totals};
+\node[risc block,right=of mount] (bind) {Success\\bind base and root};
+\node[risc block,below=of mount] (fail) {Rejected image\\clear active drive};
+\node[risc block,above=of mount] (copy) {Copy complete image\\use a different address};
+\draw[risc line] (format) -- (mount);
+\draw[risc line] (mount) -- (bind);
+\draw[risc line] (mount) -- (fail);
+\draw[risc line] (bind.north) |- (copy.east);
+\draw[risc line] (copy) -- (mount);
+\end{tikzpicture}

@@ -1,0 +1,38 @@
+ABI sizes: disk=40 block=26 entry=26 folder=24 API-file=24 handle=48 bool=1 pointer=8
+ABI alignment: disk=1 block=1 entry=1 folder=1 API-file=8 handle=8
+THeaderDisk.CHECK=0
+THeaderDisk.diskSize=8
+THeaderDisk.startRootBlockAddr=16
+THeaderDisk.blockCount=24
+THeaderDisk.freeSize=32
+THeaderBlock.blockSize=0
+THeaderBlock.nextBlockAddr=8
+THeaderBlock.nextRecordBlockAddr=16
+THeaderBlock.deadSize=24
+THeaderBlock.free=25
+THeaderBlock.data=26
+TFolderRecord.startBlockAddr=0
+TFolderRecord.sizeBytes=8
+TFolderRecord.blockCount=16
+TFolderRecord.folder=24
+TFolderRecord.ownRootFolder=25
+TFolder.sizeBytes=0
+TFolder.blockCount=8
+TFolder.entryCount=16
+TFolder.records=24
+TFS_FILE.name=0
+TFS_FILE.size=8
+TFS_FILE.data=16
+TRFS_FILE.dir=0
+TRFS_FILE.file=8
+TRFS_FILE.capacity=32
+TRFS_FILE.writable=40
+TRFS_FILE.dirty=41
+fresh: size=8192 root=40 root-payload=25 free-header=91 free-payload=8075 blocks=2
+fresh[0..39]: 10 32 54 76 98 ba dc fe 00 20 00 00 00 00 00 00 28 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00 8b 1f 00 00 00 00 00 00
+fragmentation before create: largest=1500 free=2813
+frag chain: @1281(physical=1500,usable=1500) @91(physical=705,usable=705)
+relocation: 2200 bytes equal, blocks=12, free=556
+namespace and I/O: relative lookup, lexical cancellation, EOF, snapshots, zero fill, resize, recursive delete and coalescing verified
+failed folder create: root still empty, free payload 907 -> 881
+failure paths: empty-root delete status, magic/count/free total rejection, and no-space flush/close verified
